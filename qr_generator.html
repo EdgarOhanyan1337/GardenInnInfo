@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,7 +14,11 @@
             padding: 40px;
             text-align: center;
         }
-        h1 { color: #2E8B57; }
+
+        h1 {
+            color: #2E8B57;
+        }
+
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -21,16 +26,18 @@
             max-width: 1200px;
             margin: 40px auto;
         }
+
         .card {
             background: white;
             padding: 20px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
             display: flex;
             flex-direction: column;
             align-items: center;
             border: 2px solid #e2e8f0;
         }
+
         .room-title {
             font-size: 1.2rem;
             font-weight: bold;
@@ -39,16 +46,20 @@
             text-transform: uppercase;
             letter-spacing: 1px;
         }
+
         .qrcode {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
+            margin-bottom: 10px;
         }
+
         .qrcode canvas {
             max-width: 100%;
             height: auto;
         }
+
         .qr-center-text {
             position: absolute;
             background: #ffffff;
@@ -58,17 +69,33 @@
             color: #000;
             border-radius: 4px;
             letter-spacing: 1px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             text-align: center;
         }
-        
+
         @media print {
-            body { background: white; padding: 0; }
-            h1, p { display: none; }
-            .grid { gap: 10px; margin: 0; }
-            .card { box-shadow: none; border-color: #000; break-inside: avoid; }
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            h1,
+            p {
+                display: none;
+            }
+
+            .grid {
+                gap: 10px;
+                margin: 0;
+            }
+
+            .card {
+                box-shadow: none;
+                border-color: #000;
+                break-inside: avoid;
+            }
         }
-        
+
         .print-btn {
             background: #2E8B57;
             color: white;
@@ -81,14 +108,20 @@
             margin-bottom: 20px;
             box-shadow: 0 4px 6px rgba(46, 139, 87, 0.2);
         }
-        .print-btn:hover { background: #246B43; }
+
+        .print-btn:hover {
+            background: #246B43;
+        }
     </style>
 </head>
+
 <body>
 
     <h1>Garden Inn Resort — QR Generator</h1>
-    <p>Displays all 17 QR codes configured for auto-login.<br>Each points to <code>https://edgarohanyan1337.github.io/GardenInnInfo/?room=X&qr=1</code></p>
-    
+    <p>Displays all 17 QR codes configured for auto-login.<br>Each points to
+        <code>https://edgarohanyan1337.github.io/GardenInnInfo/?room=X&qr=1</code>
+    </p>
+
     <button class="print-btn" onclick="window.print()">🖨️ Print All Codes</button>
 
     <div class="grid" id="qr-container"></div>
@@ -100,44 +133,46 @@
         for (let i = 1; i <= 17; i++) {
             const password = "gardeninnpassword" + i;
             const url = BASE_URL + i + "&key=" + password;
-            
+
             const card = document.createElement("div");
             card.className = "card";
-            
+
             const title = document.createElement("div");
             title.className = "room-title";
             title.innerText = "Room " + i;
-            
+
             const qrWrapper = document.createElement("div");
             qrWrapper.className = "qrcode";
-            
+
             // Generate QR
             new QRCode(qrWrapper, {
                 text: url,
                 width: 150,
                 height: 150,
-                colorDark : "#000000",
-                colorLight : "#ffffff",
-                correctLevel : QRCode.CorrectLevel.H
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
             });
-            
+            const infoText = document.createElement("div");
+            infoText.style.marginBottom = "12px";
+            infoText.style.fontWeight = "600";
+            infoText.style.color = "#ff4757";
+            infoText.style.fontSize = "14px";
+            infoText.innerText = "Services and more";
+
+
             const centerText = document.createElement("div");
             centerText.className = "qr-center-text";
             centerText.innerText = "INFO";
             qrWrapper.appendChild(centerText);
-            
-            const infoText = document.createElement("div");
-            infoText.style.marginTop = "12px";
-            infoText.style.fontWeight = "600";
-            infoText.style.color = "#ff4757";
-            infoText.style.fontSize = "14px";
-            infoText.innerText = "For Hotel Information";
-            
+
+
             card.appendChild(title);
-            card.appendChild(qrWrapper);
             card.appendChild(infoText);
+            card.appendChild(qrWrapper);
             container.appendChild(card);
         }
     </script>
 </body>
+
 </html>
