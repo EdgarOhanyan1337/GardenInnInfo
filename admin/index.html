@@ -745,6 +745,9 @@
             <a onclick="navTo('announcements', loadAnnouncementsAdmin, this)">
                 <span class="nav-emoji" style="color:#3b82f6;">📢</span> Announcements
             </a>
+            <a onclick="navTo('app_settings', renderMenuToggles, this)">
+                <span class="nav-emoji" style="color:#10b981;">⚙️</span> Menu Toggles
+            </a>
             <a onclick="logout()" class="logout-btn">
                 <span class="nav-emoji">🚪</span> Logout
             </a>
@@ -754,6 +757,17 @@
             <div class="content-header">
                 <h1>Admin Dashboard</h1>
                 <p>Manage your resort content, services, and guest interactions</p>
+            </div>
+
+            <!-- ==================== MENU TOGGLES SECTION ==================== -->
+            <div id="menu-toggles-section" style="display:none;">
+                <div class="card">
+                    <h3><span class="card-icon">⚙️</span> Page Menu Buttons Toggles</h3>
+                    <p style="margin-bottom:20px; font-size:14px; color:#8b98a5;">Enable or disable navigation buttons on the main page for all guests in real-time.</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;" id="menu-toggles-grid">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
             </div>
 
             <!-- ==================== HOT DEALS SECTION ==================== -->

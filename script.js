@@ -997,22 +997,39 @@ function initStarRating() {
 async function loadHotDeals() {
     if (!supabaseClient) return;
     try {
-        const { data: config } = await supabaseClient.from('app_settings')
-            .select('value').eq('key', 'hot_deals_active').single();
-        
-        const isEnabled = config && config.value === 'true';
+        // Fetch all settings in one call
+        const { data: settings } = await supabaseClient.from('app_settings').select('*');
+        const settingsMap = {};
+        if (settings) {
+            settings.forEach(s => {
+                settingsMap[s.key] = s.value;
+            });
+        }
+
+        // Apply general menu toggles
+        const toggles = [
+            { key: 'wifi_active', id: 'wifi-connect-btn' },
+            { key: 'contact_active', id: 'contact-nav-btn' },
+            { key: 'services_active', id: 'services-nav-btn' },
+            { key: 'rules_active', id: 'rules-nav-btn' },
+            { key: 'minibar_active', id: 'minibar-nav-btn' },
+            { key: 'tours_active', id: 'tours-nav-btn' },
+            { key: 'housekeeping_active', id: 'housekeeping-nav-btn' },
+            { key: 'my_bookings_active', id: 'my-bookings-nav-btn' }
+        ];
+
+        toggles.forEach(t => {
+            const btn = document.getElementById(t.id);
+            if (btn) {
+                btn.style.display = (settingsMap[t.key] === 'false') ? 'none' : '';
+            }
+        });
+
+        const isHotDealsEnabled = settingsMap['hot_deals_active'] !== 'false';
+        const isAnnouncementsEnabled = settingsMap['announcements_active'] !== 'false';
+
         const hotDealBtn = document.getElementById('hot-deals-nav-btn');
         const annBtn = document.getElementById('announcements-nav-btn');
-        
-        if (!isEnabled) {
-            if (hotDealBtn) hotDealBtn.style.display = 'none';
-            if (annBtn) annBtn.style.display = 'none';
-            dynamicHotDeals = [];
-            if (typeof renderMinibar === 'function') renderMinibar();
-            if (typeof renderServices === 'function') renderServices();
-            if (typeof renderTours === 'function') renderTours();
-            return;
-        }
 
         const { data: deals } = await supabaseClient.from('hot_deals')
             .select('*').eq('is_active', true).order('order_index', { ascending: true }).order('created_at', { ascending: false });
@@ -1024,13 +1041,13 @@ async function loadHotDeals() {
         if (typeof renderTours === 'function') renderTours();
 
         // Split into discounts and announcements
-        const discounts = dynamicHotDeals.filter(d => d.type === 'discount');
-        const announcements = dynamicHotDeals.filter(d => d.type === 'announcement');
+        const discounts = isHotDealsEnabled ? dynamicHotDeals.filter(d => d.type === 'discount') : [];
+        const announcements = isAnnouncementsEnabled ? dynamicHotDeals.filter(d => d.type === 'announcement') : [];
 
         // Hot Deals button visibility
-        if (hotDealBtn) hotDealBtn.style.display = discounts.length > 0 ? 'flex' : 'none';
+        if (hotDealBtn) hotDealBtn.style.display = (isHotDealsEnabled && discounts.length > 0) ? 'flex' : 'none';
         // Announcements button visibility
-        if (annBtn) annBtn.style.display = announcements.length > 0 ? 'flex' : 'none';
+        if (annBtn) annBtn.style.display = (isAnnouncementsEnabled && announcements.length > 0) ? 'flex' : 'none';
 
         // Render Hot Deals (discounts only)
         renderDealList('hot-deals-list', 'hot-deals-empty', 'hot-deals-loading', discounts, true);
@@ -1039,7 +1056,7 @@ async function loadHotDeals() {
 
         if (typeof initLightboxTriggers === 'function') initLightboxTriggers();
     } catch(e) {
-        console.error('Error loading hot deals:', e);
+        console.error('Error loading hot deals & toggles:', e);
     }
 }
 

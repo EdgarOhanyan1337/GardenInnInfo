@@ -140,6 +140,18 @@ CREATE TABLE app_settings (
 INSERT INTO app_settings (key, value) VALUES ('staff_password', 'gardeninn2026')
 ON CONFLICT (key) DO NOTHING;
 
+-- Insert default page button toggles
+INSERT INTO app_settings (key, value) VALUES ('hot_deals_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('announcements_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('wifi_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('contact_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('services_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('rules_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('minibar_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('tours_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('housekeeping_active', 'true') ON CONFLICT (key) DO NOTHING;
+INSERT INTO app_settings (key, value) VALUES ('my_bookings_active', 'true') ON CONFLICT (key) DO NOTHING;
+
 -- ============================================
 -- DISABLE RLS on all tables
 -- ============================================
@@ -189,6 +201,7 @@ ALTER PUBLICATION supabase_realtime ADD TABLE services;
 ALTER PUBLICATION supabase_realtime ADD TABLE tours;
 ALTER PUBLICATION supabase_realtime ADD TABLE rules;
 ALTER PUBLICATION supabase_realtime ADD TABLE housekeeping_requests;
+ALTER PUBLICATION supabase_realtime ADD TABLE app_settings;
 
 -- ============================================
 -- STORAGE (bucket only, policies set via Dashboard)

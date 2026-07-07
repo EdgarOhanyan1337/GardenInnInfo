@@ -116,7 +116,8 @@
         'housekeeping_ratings': 'ratings-section',
         'bookings': 'bookings-section',
         'hot_deals': 'hot-deals-section',
-        'announcements': 'announcements-section'
+        'announcements': 'announcements-section',
+        'app_settings': 'menu-toggles-section'
     };
 
     // Tables that support manual ordering via order_index
@@ -1617,5 +1618,65 @@
 
     // Expose for use by render functions
     window.initDragAndDrop = initDragAndDrop;
+
+    window.renderMenuToggles = function(data) {
+        var settingsMap = {};
+        if (data) {
+            data.forEach(function(item) {
+                settingsMap[item.key] = item.value;
+            });
+        }
+
+        var togglesList = [
+            { key: 'hot_deals_active', name: 'Hot Deals', emoji: '🔥', desc: 'Main navigation button and modal for discounts.' },
+            { key: 'announcements_active', name: 'Announcements', emoji: '📢', desc: 'Main navigation button and modal for resort announcements.' },
+            { key: 'wifi_active', name: 'WiFi Connection', emoji: '📶', desc: 'Displays network name, copy password button, and QR.' },
+            { key: 'contact_active', name: 'Contact Us', emoji: '📞', desc: 'WhatsApp and other contact details trigger.' },
+            { key: 'services_active', name: 'Services', emoji: '✨', desc: 'Resort amenities card listings modal.' },
+            { key: 'rules_active', name: 'Resort Rules', emoji: '📋', desc: 'Hotel policies and guidelines list modal.' },
+            { key: 'minibar_active', name: 'Mini Bar', emoji: '🍫', desc: 'In-room drinks and snacks prices modal.' },
+            { key: 'tours_active', name: 'Tours', emoji: '🗺️', desc: 'Available local tours and packages modal.' },
+            { key: 'housekeeping_active', name: 'Housekeeping', emoji: '🧹', desc: 'Housekeeping call form and rating modal.' },
+            { key: 'my_bookings_active', name: 'My Bookings', emoji: '📋', desc: 'Allows guests to view their active service and tour bookings.' }
+        ];
+
+        var html = '';
+        togglesList.forEach(function(item) {
+            var value = settingsMap[item.key];
+            var isEnabled = value !== 'false'; // default to true if not set
+            var btnText = isEnabled ? 'Disable Button' : 'Enable Button';
+            var btnBg = isEnabled ? '#f87171' : '#4ade80';
+            var btnColor = isEnabled ? '#fff' : '#000';
+            var statusColor = isEnabled ? '#4ade80' : '#f87171';
+            var statusText = isEnabled ? 'SHOWING on Website' : 'HIDDEN from Website';
+
+            html += '<div class="card" style="border: 1px solid rgba(255,255,255,0.06); padding: 16px; margin: 0; background: rgba(255,255,255,0.02); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">' +
+                '<div>' +
+                '<h4 style="font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: #fff;">' +
+                '<span>' + item.emoji + '</span> ' + item.name + '</h4>' +
+                '<p style="font-size: 12px; color: #8b98a5; margin-top: 6px; line-height: 1.4;">' + item.desc + '</p>' +
+                '</div>' +
+                '<div>' +
+                '<div style="font-size: 12px; font-weight: bold; color: ' + statusColor + '; margin-bottom: 8px;">' + statusText + '</div>' +
+                '<button onclick="toggleMenuButton(\'' + item.key + '\', ' + !isEnabled + ')" style="width: 100%; background: ' + btnBg + '; color: ' + btnColor + '; padding: 8px 12px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; transition: opacity 0.2s;">' + btnText + '</button>' +
+                '</div>' +
+                '</div>';
+        });
+
+        var grid = document.getElementById('menu-toggles-grid');
+        if (grid) grid.innerHTML = html;
+    };
+
+    window.toggleMenuButton = async function(key, targetVal) {
+        var stringVal = targetVal ? 'true' : 'false';
+        var { error } = await db.from('app_settings').upsert({ key: key, value: stringVal }, { onConflict: 'key' });
+        if (error) { alert('Error: ' + error.message); return; }
+        
+        loadData('app_settings', renderMenuToggles);
+        
+        if (key === 'hot_deals_active' && typeof checkHotDealsStatus === 'function') {
+            checkHotDealsStatus();
+        }
+    };
 
 })();
